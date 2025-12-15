@@ -129,6 +129,8 @@ class _PaginaListaTarefasState extends State<PaginaListaTarefas> {
                         nome: tarefa.tarefaNome,
                         descricao: tarefa.tarefaDescricao,
                         iniciativaMae: tarefa.iniciativaMae,
+                        prazo: tarefa.prazo,
+                        responsaveis: tarefa.responsaveis,
                       );
                     },
                   ),

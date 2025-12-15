@@ -23,13 +23,32 @@ class _DrawerComumState extends State<DrawerComum> {
   Widget build(BuildContext context) {
     return ListView(
       children: [
+        // ---------------------------------------------------
+        //                  BOTÃO SAIR
+        // ---------------------------------------------------
         SizedBox(
           height: 70,
           child: InkWell(
             onTap: () => controller.logout(),
-            child: const Icon(Icons.exit_to_app_outlined, color: Colors.white),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: const [
+                Icon(Icons.exit_to_app_outlined, color: Colors.white),
+                SizedBox(width: 8),
+                Text(
+                  "Sair",
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontFamily: "Alegreya",
+                    fontSize: 20,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
+
+        const Divider(color: Colors.white54),
 
         // ------------ ITEM 0 -------------
         ListTile(
@@ -43,7 +62,7 @@ class _DrawerComumState extends State<DrawerComum> {
           ),
           selected: widget.opcao == 0,
           onTap: () {
-            widget.onItemTapped(0); // <<<<<< envia para MainPage
+            widget.onItemTapped(0);
             Navigator.pop(context);
           },
         ),
@@ -60,7 +79,7 @@ class _DrawerComumState extends State<DrawerComum> {
           ),
           selected: widget.opcao == 1,
           onTap: () {
-            widget.onItemTapped(1); // <<<<<< envia para MainPage
+            widget.onItemTapped(1);
             Navigator.pop(context);
           },
         ),

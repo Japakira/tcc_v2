@@ -23,15 +23,31 @@ class _DrawerAdminState extends State<DrawerAdmin> {
   Widget build(BuildContext context) {
     return ListView(
       children: [
+        // ===================== BOTÃO SAIR =====================
         SizedBox(
           height: 70,
           child: InkWell(
             onTap: () => controller.logout(),
-            child: const Icon(Icons.exit_to_app_outlined, color: Colors.white),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: const [
+                SizedBox(width: 16),
+                Icon(Icons.exit_to_app_outlined, color: Colors.white),
+                SizedBox(width: 10),
+                Text(
+                  "Sair",
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontFamily: "Alegreya",
+                    fontSize: 20,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
 
-        // Item 2 — Usuário
+        // ===================== ITEM 2 — USUÁRIO =====================
         ListTile(
           title: const Text(
             'Usuário',
@@ -48,7 +64,7 @@ class _DrawerAdminState extends State<DrawerAdmin> {
           },
         ),
 
-        // Item 3 — Iniciativa
+        // ===================== ITEM 3 — INICIATIVA =====================
         ListTile(
           title: const Text(
             'Iniciativa',
