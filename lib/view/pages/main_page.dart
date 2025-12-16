@@ -21,7 +21,8 @@ class MainPage extends StatefulWidget {
 }
 
 class _MainPageState extends State<MainPage> {
-  final controller = Get.find<AutenticacaoController>();
+  final AutenticacaoController controller = Get.find<AutenticacaoController>();
+
   late int _selectedIndex;
 
   @override
@@ -65,10 +66,10 @@ class _MainPageState extends State<MainPage> {
           Obx(() {
             final usuario = controller.usuarioAtual.value;
 
-            final imagem =
-                (usuario?.imagemUrl != null &&
-                    usuario!.imagemUrl.trim().isNotEmpty)
-                ? usuario.imagemUrl
+            final String imagem =
+                (usuario?.fotoPerfil != null &&
+                    usuario!.fotoPerfil!.trim().isNotEmpty)
+                ? usuario.fotoPerfil!
                 : 'assets/images/avatar/avatar_blank.png';
 
             return GestureDetector(
@@ -79,8 +80,8 @@ class _MainPageState extends State<MainPage> {
         ],
         leading: Builder(
           builder: (context) => GestureDetector(
-            child: const HamburgerMenu(),
             onTap: () => Scaffold.of(context).openDrawer(),
+            child: const HamburgerMenu(),
           ),
         ),
       ),
@@ -89,7 +90,7 @@ class _MainPageState extends State<MainPage> {
         backgroundColor: const Color(0xFF253334),
         child: Obx(() {
           final usuario = controller.usuarioAtual.value;
-          final isAdmin = usuario?.admin ?? false;
+          final bool isAdmin = usuario?.admin ?? false;
 
           return isAdmin
               ? DrawerAdmin(opcao: _selectedIndex, onItemTapped: _onItemTapped)

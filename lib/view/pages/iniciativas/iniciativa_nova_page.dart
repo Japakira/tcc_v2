@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:tcc_v2/controller/autenticacao_controller.dart';
 import 'package:tcc_v2/services/iniciativa_service.dart';
-import 'package:tcc_v2/services/usuario_service.dart';
 import 'package:tcc_v2/view/pages/main_page.dart';
 
 class NovaIniciativa extends StatefulWidget {
@@ -16,7 +15,7 @@ class _NovaIniciativaState extends State<NovaIniciativa> {
   final TextEditingController nomeController = TextEditingController();
   final TextEditingController descricaoController = TextEditingController();
 
-  final auth = Get.find<AutenticacaoController>();
+  final AutenticacaoController auth = Get.find<AutenticacaoController>();
 
   @override
   Widget build(BuildContext context) {
@@ -71,7 +70,7 @@ class _NovaIniciativaState extends State<NovaIniciativa> {
   }
 
   // ---------------------------------------------------------------------------
-  // Construção dos Inputs
+  // Inputs
   // ---------------------------------------------------------------------------
   Widget _buildInput({
     required TextEditingController controller,
@@ -94,14 +93,14 @@ class _NovaIniciativaState extends State<NovaIniciativa> {
   }
 
   // ---------------------------------------------------------------------------
-  // Botão estilizado
+  // Botão
   // ---------------------------------------------------------------------------
   Widget _buildButton({required String label, required VoidCallback onTap}) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
         height: 50,
-        padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 5),
+        padding: const EdgeInsets.symmetric(horizontal: 30),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(10),
           color: const Color(0xFF7C9A92),
@@ -112,7 +111,6 @@ class _NovaIniciativaState extends State<NovaIniciativa> {
             style: const TextStyle(
               color: Colors.white,
               fontFamily: "Alegreya",
-              fontWeight: FontWeight.normal,
               fontSize: 25,
             ),
           ),
@@ -122,7 +120,7 @@ class _NovaIniciativaState extends State<NovaIniciativa> {
   }
 
   // ---------------------------------------------------------------------------
-  // Lógica de criação da iniciativa
+  // Criação da iniciativa
   // ---------------------------------------------------------------------------
   Future<void> _criarIniciativa() async {
     final nome = nomeController.text.trim();
@@ -149,11 +147,10 @@ class _NovaIniciativaState extends State<NovaIniciativa> {
       return;
     }
 
-    // Criar iniciativa
     final iniciativaId = await IniciativaService().addNovaIniciativa(
       iniciativaNome: nome,
       iniciativaDescricao: descricao,
-      gestores: [usuario.id], // ← ID do usuário logado
+      gestores: [usuario.id],
     );
 
     if (iniciativaId == null) {
@@ -166,10 +163,7 @@ class _NovaIniciativaState extends State<NovaIniciativa> {
       return;
     }
 
-    // Adiciona iniciativa ao usuário
-    await UsuarioService().addIniciativaToUsuario(usuario.id, iniciativaId);
-
-    // Atualiza usuário no controller
+    // Atualiza o usuário em memória (caso ele já tenha sido alterado em outro fluxo)
     await auth.carregarUsuario();
 
     Get.snackbar(
@@ -179,7 +173,6 @@ class _NovaIniciativaState extends State<NovaIniciativa> {
       colorText: Colors.white,
     );
 
-    // Retorna para página principal
     Get.off(() => const MainPage(selectedIndex: 1));
   }
 }

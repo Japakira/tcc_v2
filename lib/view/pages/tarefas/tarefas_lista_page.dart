@@ -6,20 +6,19 @@ import 'package:tcc_v2/view/pages/tarefas/tarefa_nova_page.dart';
 import 'package:tcc_v2/view/widgets/cartao_tarefa.dart';
 
 class PaginaListaTarefas extends StatefulWidget {
-  final dynamic iniciativaId;
-  final dynamic iniciativaNome;
-  final dynamic iniciativaDescricao;
-  final dynamic gestores;
-  final dynamic finalizado;
+  final String iniciativaId;
+  final String iniciativaNome;
+  final String iniciativaDescricao;
+  final List<String> gestores;
+  final bool finalizado;
 
   const PaginaListaTarefas({
     super.key,
-    this.iniciativaId,
-    this.iniciativaNome,
-    this.iniciativaDescricao,
-    this.gestores,
-    this.finalizado,
-    required List<String> responsaveis,
+    required this.iniciativaId,
+    required this.iniciativaNome,
+    required this.iniciativaDescricao,
+    required this.gestores,
+    required this.finalizado,
   });
 
   @override
@@ -33,12 +32,15 @@ class _PaginaListaTarefasState extends State<PaginaListaTarefas> {
   @override
   void initState() {
     super.initState();
+    _carregarTarefas();
+  }
 
-    TarefaService().getTarefasById(widget.iniciativaId).then((result) {
-      setState(() {
-        _tarefas = result;
-        _carregando = false;
-      });
+  Future<void> _carregarTarefas() async {
+    final result = await TarefaService().getTarefasById(widget.iniciativaId);
+
+    setState(() {
+      _tarefas = result;
+      _carregando = false;
     });
   }
 
@@ -48,100 +50,53 @@ class _PaginaListaTarefasState extends State<PaginaListaTarefas> {
       appBar: AppBar(
         leading: const BackButton(color: Colors.white),
         backgroundColor: const Color(0xFF253334),
-        actionsPadding: const EdgeInsets.symmetric(horizontal: 15),
         title: Text(
           widget.iniciativaNome,
-          style: const TextStyle(fontSize: 30, color: Colors.white),
+          style: const TextStyle(fontSize: 28, color: Colors.white),
         ),
         actions: [
-          InkWell(
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) => PaginaDetalheIniciativa(
-                  nome: widget.iniciativaNome,
-                  descricao: widget.iniciativaDescricao,
-                  tamanho: _tarefas.length,
-                  gestores: widget.gestores,
-                ),
-              ),
-            ),
-            child: Ink(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 2),
-              ),
-              child: const Center(
-                child: Text(
-                  "i",
-                  style: TextStyle(
-                    fontFamily: "Alegreya",
-                    color: Colors.white,
-                    fontSize: 25,
+          IconButton(
+            icon: const Icon(Icons.info_outline, color: Colors.white),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => PaginaDetalheIniciativa(
+                    nome: widget.iniciativaNome,
+                    descricao: widget.iniciativaDescricao,
+                    tamanho: _tarefas.length,
+                    gestores: widget.gestores,
                   ),
                 ),
-              ),
-            ),
+              );
+            },
           ),
         ],
       ),
 
       body: _carregando
-          ? const Center(
-              child: Padding(
-                padding: EdgeInsets.all(20),
-                child: CircularProgressIndicator(),
-              ),
-            )
+          ? const Center(child: CircularProgressIndicator())
           : _tarefas.isEmpty
-          ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(30),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: const [
-                    Icon(Icons.inbox, size: 80, color: Colors.grey),
-                    SizedBox(height: 20),
-                    Text(
-                      "Nenhuma tarefa cadastrada ainda",
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 22,
-                        color: Colors.white70,
-                        fontFamily: "Alegreya",
-                      ),
-                    ),
-                  ],
-                ),
+          ? const Center(
+              child: Text(
+                "Nenhuma tarefa cadastrada",
+                style: TextStyle(fontSize: 18),
               ),
             )
-          : SingleChildScrollView(
-              child: Column(
-                children: [
-                  ListView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: _tarefas.length,
-                    itemBuilder: (context, index) {
-                      final tarefa = _tarefas[index];
-                      return CartaoTarefa(
-                        nome: tarefa.tarefaNome,
-                        descricao: tarefa.tarefaDescricao,
-                        iniciativaMae: tarefa.iniciativaMae,
-                        prazo: tarefa.prazo,
-                        responsaveis: tarefa.responsaveis,
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 20),
-                  Text(
-                    "Total de tarefas: ${_tarefas.length}",
-                    style: const TextStyle(color: Colors.white),
-                  ),
-                  const SizedBox(height: 40),
-                ],
-              ),
+          : ListView.builder(
+              padding: const EdgeInsets.only(bottom: 100),
+              itemCount: _tarefas.length,
+              itemBuilder: (context, index) {
+                final tarefa = _tarefas[index];
+
+                return CartaoTarefa(
+                  tarefaId: tarefa.id,
+                  nome: tarefa.tarefaNome,
+                  descricao: tarefa.tarefaDescricao,
+                  prazo: tarefa.prazo,
+                  responsaveis: tarefa.responsaveis,
+                  gestores: widget.gestores,
+                );
+              },
             ),
 
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
@@ -150,16 +105,15 @@ class _PaginaListaTarefasState extends State<PaginaListaTarefas> {
         onPressed: () {
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => const NovaTarefa()),
+            MaterialPageRoute(builder: (_) => const NovaTarefa()),
           );
         },
         label: const Text(
           "Nova Tarefa",
           style: TextStyle(
             color: Colors.black,
-            fontFamily: "Alegreya",
             fontWeight: FontWeight.bold,
-            fontSize: 20,
+            fontSize: 18,
           ),
         ),
       ),

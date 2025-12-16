@@ -2,17 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:tcc_v2/view/pages/tarefas/tarefas_lista_page.dart';
 
 class CartaoIniciativa extends StatefulWidget {
-  final dynamic nome;
-  final dynamic descricao;
-  final dynamic iniciativaId;
+  final String iniciativaId;
+  final String nome;
+  final String descricao;
   final bool finalizado;
   final List<String> gestores;
 
   const CartaoIniciativa({
     super.key,
-    this.iniciativaId,
-    this.nome,
-    this.descricao,
+    required this.iniciativaId,
+    required this.nome,
+    required this.descricao,
     this.finalizado = false,
     required this.gestores,
   });
@@ -29,56 +29,51 @@ class _CartaoIniciativaState extends State<CartaoIniciativa> {
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
         onTap: () {
-          // clique em qualquer parte do card abre a tela de detalhes
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) => PaginaListaTarefas(
+              builder: (_) => PaginaListaTarefas(
+                iniciativaId: widget.iniciativaId,
                 iniciativaNome: widget.nome,
                 iniciativaDescricao: widget.descricao,
                 gestores: widget.gestores,
                 finalizado: widget.finalizado,
-                iniciativaId: widget.iniciativaId,
-                responsaveis: [],
               ),
             ),
           );
         },
         child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            color: Color(0xFFF7F3F0),
-          ),
-          margin: EdgeInsets.all(10),
-          padding: EdgeInsets.all(15),
+          margin: const EdgeInsets.all(10),
+          padding: const EdgeInsets.all(15),
           height: 140,
           width: double.infinity,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            color: const Color(0xFFF7F3F0),
+          ),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // título
               Text(
-                widget.nome?.toString() ?? '',
-                style: TextStyle(
+                widget.nome,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
                   fontFamily: 'Alegreya',
                   fontSize: 25,
                   color: Color(0xFF253334),
                   fontWeight: FontWeight.w800,
                 ),
               ),
-              Container(
-                margin: EdgeInsets.only(bottom: 5),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(5),
-                  color: Color(0xFFF7F3F0),
-                ),
-                child: Text(
-                  widget.descricao?.toString() ?? '',
-                  maxLines: 2,
-                  style: TextStyle(
-                    fontFamily: 'Alegreya',
-                    color: Color(0xFF000000),
-                    fontWeight: FontWeight.w500,
-                  ),
+              const SizedBox(height: 6),
+              Text(
+                widget.descricao,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontFamily: 'Alegreya',
+                  color: Colors.black87,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ],

@@ -4,32 +4,29 @@ class Tarefa {
   final String id;
   final String tarefaNome;
   final String tarefaDescricao;
-  final bool finalizado;
-  final Timestamp prazo;
-  final String iniciativaMae;
+  final DateTime prazo;
   final List<String> responsaveis;
+  final String iniciativaMae;
 
   Tarefa({
     required this.id,
     required this.tarefaNome,
     required this.tarefaDescricao,
-    required this.finalizado,
     required this.prazo,
-    required this.iniciativaMae,
     required this.responsaveis,
+    required this.iniciativaMae,
   });
 
-  factory Tarefa.fromFirestore(DocumentSnapshot doc) {
-    final data = doc.data() as Map<String, dynamic>;
+  factory Tarefa.fromFirestore(Map<String, dynamic> data, String id) {
+    final Timestamp timestamp = data['prazo'];
 
     return Tarefa(
-      id: doc.id,
+      id: id,
       tarefaNome: data['tarefaNome'] ?? '',
       tarefaDescricao: data['tarefaDescricao'] ?? '',
-      iniciativaMae: data['iniciativaMae'] ?? '',
-      finalizado: data['finalizado'] ?? false,
-      prazo: data['prazo'],
+      prazo: timestamp.toDate(), // 🔑 conversão centralizada
       responsaveis: List<String>.from(data['responsaveis'] ?? []),
+      iniciativaMae: data['iniciativaMae'] ?? '',
     );
   }
 
@@ -37,10 +34,9 @@ class Tarefa {
     return {
       'tarefaNome': tarefaNome,
       'tarefaDescricao': tarefaDescricao,
-      'finalizado': finalizado,
-      'prazo': prazo,
+      'prazo': Timestamp.fromDate(prazo), // 🔑 volta para Timestamp
+      'responsaveis': responsaveis,
       'iniciativaMae': iniciativaMae,
-      'reponsaveis': responsaveis,
     };
   }
 }

@@ -1,148 +1,53 @@
-import 'package:tcc_v2/models/usuario_model.dart';
-import 'package:tcc_v2/services/load_firebase_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-
-// ignore: constant_identifier_names
-const COLLECTION_NAME = "Usuarios";
+import '../models/usuario_model.dart';
 
 class UsuarioService {
-  // --------------------------------------------------
-  // GET ALL USERS
-  // --------------------------------------------------
-  static Future<List<Usuario>> getAllUsuarios() async {
-    final db = getFirestoreConnection();
-    List<Usuario> resultUsuarios = List.empty(growable: true);
+  final FirebaseFirestore _db = FirebaseFirestore.instance;
 
-    await db.collection(COLLECTION_NAME).get().then((event) {
-      for (var doc in event.docs) {
-        var json = doc.data();
+  static const String _collectionName = 'Usuarios';
 
-        resultUsuarios.add(
-          Usuario(
-            id: doc.id,
-            usuarioNome: json['usuarioNome'] ?? '',
-            usuarioEmail: json['usuarioEmail'] ?? '',
-            admin: json['admin'] ?? false,
-            iniciativasIds: List<String>.from(json['iniciativasIds'] ?? []),
-            imagemUrl: json['imagemUrl'] ?? '', // <-- ADICIONADO
-          ),
-        );
-      }
-    });
+  CollectionReference<Map<String, dynamic>> get _collection =>
+      _db.collection(_collectionName);
 
-    return resultUsuarios;
-  }
-
-  // --------------------------------------------------
-  // GET USERS BY LIST OF IDS
-  // --------------------------------------------------
-  static Future<List<Usuario>> getUsuariosByIds(List<String> ids) async {
-    final database = getFirestoreConnection();
-    if (ids.isEmpty) return [];
-
-    List<Usuario> result = List.empty(growable: true);
-
-    try {
-      const batchSize = 10;
-
-      for (var i = 0; i < ids.length; i += batchSize) {
-        final batchIds = ids.sublist(
-          i,
-          (i + batchSize) > ids.length ? ids.length : i + batchSize,
-        );
-
-        final snapshot = await database
-            .collection(COLLECTION_NAME)
-            .where(FieldPath.documentId, whereIn: batchIds)
-            .get();
-
-        for (var doc in snapshot.docs) {
-          var json = doc.data();
-          result.add(
-            Usuario(
-              id: doc.id,
-              usuarioNome: json['usuarioNome'] ?? '',
-              usuarioEmail: json['usuarioEmail'] ?? '',
-              admin: json['admin'] ?? false,
-              iniciativasIds: List<String>.from(json['iniciativasIds'] ?? []),
-              imagemUrl: json['imagemUrl'] ?? '', // <-- ADICIONADO
-            ),
-          );
-        }
-      }
-    } catch (e) {
-      // fallback busca individual
-      for (var id in ids) {
-        try {
-          final doc = await database.collection(COLLECTION_NAME).doc(id).get();
-
-          if (doc.exists) {
-            var json = doc.data()!;
-            result.add(
-              Usuario(
-                id: doc.id,
-                usuarioNome: json['usuarioNome'] ?? '',
-                usuarioEmail: json['usuarioEmail'] ?? '',
-                admin: json['admin'] ?? false,
-                iniciativasIds: List<String>.from(json['iniciativasIds'] ?? []),
-                imagemUrl: json['imagemUrl'] ?? '', // <-- ADICIONADO
-              ),
-            );
-          }
-        } catch (_) {}
-      }
-    }
-
-    return result;
-  }
-
-  // --------------------------------------------------
-  // GET USER BY ID
-  // --------------------------------------------------
-  Future<Usuario?> getUsuario(String id) async {
-    final database = getFirestoreConnection();
-
-    try {
-      final doc = await database.collection(COLLECTION_NAME).doc(id).get();
-      if (!doc.exists) return null;
-
-      return Usuario.fromMap(doc.data()!, doc.id);
-    } catch (e) {
-      throw Exception("Erro ao obter usuário: $e");
-    }
-  }
-
-  // --------------------------------------------------
-  // GET USER BY EMAIL
-  // --------------------------------------------------
+  // ---------------------------------------------------------------------------
+  // BUSCAR USUÁRIO POR EMAIL
+  // ---------------------------------------------------------------------------
   Future<List<Usuario>> getUsuarioByEmail(String email) async {
-    final database = getFirestoreConnection();
-
-    final snapshot = await database
-        .collection(COLLECTION_NAME)
-        .where('usuarioEmail', isEqualTo: email)
+    final querySnapshot = await _collection
+        .where('email', isEqualTo: email)
+        .limit(1)
         .get();
 
-    return snapshot.docs
-        .map<Usuario>((doc) => Usuario.fromMap(doc.data()!, doc.id))
+    return querySnapshot.docs
+        .map((doc) => Usuario.fromFirestore(doc.data(), doc.id))
         .toList();
   }
 
-  // --------------------------------------------------
-  // ADD INICIATIVA AO USUÁRIO
-  // --------------------------------------------------
-  Future<void> addIniciativaToUsuario(
-    String usuarioId,
-    String iniciativaId,
-  ) async {
-    final database = getFirestoreConnection();
+  // ---------------------------------------------------------------------------
+  // BUSCAR USUÁRIOS POR LISTA DE IDS (OTIMIZADO - LIMITE FIRESTORE)
+  // ---------------------------------------------------------------------------
+  Future<List<Usuario>> getUsuariosByIds(List<String> ids) async {
+    if (ids.isEmpty) return [];
 
-    try {
-      await database.collection(COLLECTION_NAME).doc(usuarioId).update({
-        'iniciativasIds': FieldValue.arrayUnion([iniciativaId]),
-      });
-    } catch (e) {
-      throw Exception("Erro ao adicionar iniciativa ao usuário: $e");
+    // Firestore aceita no máximo 10 IDs por whereIn
+    final List<List<String>> batches = [];
+
+    for (int i = 0; i < ids.length; i += 10) {
+      batches.add(ids.sublist(i, i + 10 > ids.length ? ids.length : i + 10));
     }
+
+    final List<Usuario> usuarios = [];
+
+    for (final batch in batches) {
+      final snapshot = await _collection
+          .where(FieldPath.documentId, whereIn: batch)
+          .get();
+
+      usuarios.addAll(
+        snapshot.docs.map((doc) => Usuario.fromFirestore(doc.data(), doc.id)),
+      );
+    }
+
+    return usuarios;
   }
 }

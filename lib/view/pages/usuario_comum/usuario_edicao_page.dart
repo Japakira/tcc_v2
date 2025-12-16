@@ -7,7 +7,8 @@ class UsuarioEdicao extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.find<AutenticacaoController>();
+    final AutenticacaoController controller =
+        Get.find<AutenticacaoController>();
 
     return Obx(() {
       final usuario = controller.usuarioAtual.value;
@@ -16,9 +17,13 @@ class UsuarioEdicao extends StatelessWidget {
         return const Scaffold(body: Center(child: CircularProgressIndicator()));
       }
 
-      final imagem = usuario.imagemUrl.isNotEmpty
-          ? usuario.imagemUrl
+      final String imagem =
+          (usuario.fotoPerfil != null && usuario.fotoPerfil!.trim().isNotEmpty)
+          ? usuario.fotoPerfil!
           : 'assets/images/avatar/avatar_blank.png';
+
+      final bool possuiFoto =
+          usuario.fotoPerfil != null && usuario.fotoPerfil!.trim().isNotEmpty;
 
       return Scaffold(
         appBar: AppBar(title: Text(usuario.usuarioNome), centerTitle: true),
@@ -36,7 +41,6 @@ class UsuarioEdicao extends StatelessWidget {
                         : AssetImage(imagem) as ImageProvider,
                   ),
 
-                  // Ícone editar ou adicionar foto
                   Positioned(
                     bottom: 0,
                     right: 4,
@@ -46,14 +50,11 @@ class UsuarioEdicao extends StatelessWidget {
                       child: IconButton(
                         padding: EdgeInsets.zero,
                         icon: Icon(
-                          usuario.imagemUrl.isEmpty
-                              ? Icons.add_a_photo
-                              : Icons.edit,
+                          possuiFoto ? Icons.edit : Icons.add_a_photo,
                           size: 18,
                           color: Colors.white,
                         ),
                         onPressed: () {
-                          // Aqui você irá implementar upload/troca da imagem
                           Get.snackbar(
                             "Imagem",
                             "Função de edição será implementada",
@@ -101,7 +102,6 @@ class UsuarioEdicao extends StatelessWidget {
 
               ElevatedButton.icon(
                 onPressed: () {
-                  // Implementar lógica de trocar senha
                   Get.snackbar(
                     "Senha",
                     "Função para alterar senha será implementada",
