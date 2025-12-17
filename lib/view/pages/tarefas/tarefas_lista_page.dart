@@ -6,20 +6,25 @@ import 'package:tcc_v2/view/pages/tarefas/tarefa_nova_page.dart';
 import 'package:tcc_v2/view/widgets/cartao_tarefa.dart';
 
 class PaginaListaTarefas extends StatefulWidget {
-  final dynamic iniciativaId;
-  final dynamic iniciativaNome;
-  final dynamic iniciativaDescricao;
-  final dynamic gestores;
-  final dynamic finalizado;
+  final String iniciativaId;
+  final String iniciativaNome;
+  final String iniciativaDescricao;
+  final List<String> gestores;
+
+  // 🔹 required, mas pode ser null
+  final List<String>? responsaveis;
+
+  // 🔹 required, inicia false
+  final bool finalizado;
 
   const PaginaListaTarefas({
     super.key,
-    this.iniciativaId,
-    this.iniciativaNome,
-    this.iniciativaDescricao,
-    this.gestores,
-    this.finalizado,
-    required List<String> responsaveis,
+    required this.iniciativaId,
+    required this.iniciativaNome,
+    required this.iniciativaDescricao,
+    required this.gestores,
+    required this.responsaveis, // ✅ required nullable
+    required this.finalizado, // ✅ required não-null
   });
 
   @override
@@ -27,18 +32,25 @@ class PaginaListaTarefas extends StatefulWidget {
 }
 
 class _PaginaListaTarefasState extends State<PaginaListaTarefas> {
+  final TarefaService _service = TarefaService();
+
   List<Tarefa> _tarefas = [];
   bool _carregando = true;
 
   @override
   void initState() {
     super.initState();
+    _carregarTarefas();
+  }
 
-    TarefaService().getTarefasById(widget.iniciativaId).then((result) {
-      setState(() {
-        _tarefas = result;
-        _carregando = false;
-      });
+  Future<void> _carregarTarefas() async {
+    setState(() => _carregando = true);
+
+    final tarefas = await _service.getTarefasById(widget.iniciativaId);
+
+    setState(() {
+      _tarefas = tarefas;
+      _carregando = false;
     });
   }
 
@@ -95,61 +107,24 @@ class _PaginaListaTarefasState extends State<PaginaListaTarefas> {
               ),
             )
           : _tarefas.isEmpty
-          ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(30),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: const [
-                    Icon(Icons.inbox, size: 80, color: Colors.grey),
-                    SizedBox(height: 20),
-                    Text(
-                      "Nenhuma tarefa cadastrada ainda",
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 22,
-                        color: Colors.white70,
-                        fontFamily: "Alegreya",
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            )
-          : SingleChildScrollView(
-              child: Column(
-                children: [
-                  ListView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: _tarefas.length,
-                    itemBuilder: (context, index) {
-                      final tarefa = _tarefas[index];
-                      return CartaoTarefa(
-                        nome: tarefa.tarefaNome,
-                        descricao: tarefa.tarefaDescricao,
-                        iniciativaMae: tarefa.iniciativaMae,
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 20),
-                  Text(
-                    "Total de tarefas: ${_tarefas.length}",
-                    style: const TextStyle(color: Colors.white),
-                  ),
-                  const SizedBox(height: 40),
-                ],
-              ),
-            ),
+          ? _estadoVazio()
+          : _listaTarefas(),
 
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: const Color(0xFF7C9A92),
-        onPressed: () {
-          Navigator.push(
+        onPressed: () async {
+          final created = await Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => const NovaTarefa()),
+            MaterialPageRoute(
+              builder: (context) =>
+                  NovaTarefa(iniciativaId: widget.iniciativaId),
+            ),
           );
+
+          if (created == true) {
+            await _carregarTarefas();
+          }
         },
         label: const Text(
           "Nova Tarefa",
@@ -160,6 +135,63 @@ class _PaginaListaTarefasState extends State<PaginaListaTarefas> {
             fontSize: 20,
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _estadoVazio() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(30),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: const [
+            Icon(Icons.inbox, size: 80, color: Colors.grey),
+            SizedBox(height: 20),
+            Text(
+              "Nenhuma tarefa cadastrada ainda",
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 22,
+                color: Colors.white70,
+                fontFamily: "Alegreya",
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _listaTarefas() {
+    return SingleChildScrollView(
+      child: Column(
+        children: [
+          ListView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: _tarefas.length,
+            itemBuilder: (context, index) {
+              final tarefa = _tarefas[index];
+
+              return CartaoTarefa(
+                tarefaId: tarefa.id,
+                nome: tarefa.tarefaNome,
+                descricao: tarefa.tarefaDescricao,
+                finalizado: tarefa.finalizado,
+                iniciativaId: tarefa.iniciativaMae,
+                responsaveis: tarefa.responsaveis,
+                gestores: widget.gestores,
+              );
+            },
+          ),
+          const SizedBox(height: 20),
+          Text(
+            "Total de tarefas: ${_tarefas.length}",
+            style: const TextStyle(color: Colors.white),
+          ),
+          const SizedBox(height: 40),
+        ],
       ),
     );
   }

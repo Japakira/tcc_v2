@@ -16,7 +16,7 @@ dependencies:
   firebase_auth: ^6.1.2
   get: ^4.7.3
   timezone: ^0.10.1
-  image_picker: ^1.2.1
+  image_picker: ^1.0.7
   provider: ^6.1.5+1
   flutter_launcher_icons: ^0.14.4
   flutter_native_splash: ^2.4.7
@@ -36,7 +36,8 @@ flutter:
         - asset: assets/fonts/Alegreya-Regular.ttf
           weight: 400
   assets:
-  - assets/images/avatar/Avatar01.jpg
+  - assets/images/avatar/avatar01.jpg
+  - assets/images/avatar/avatar02.jpg
   - assets/images/avatar/avatar_blank.png
   - assets/images/app/branding_vetor.png
 

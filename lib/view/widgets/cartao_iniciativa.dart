@@ -1,85 +1,117 @@
 import 'package:flutter/material.dart';
 import 'package:tcc_v2/view/pages/tarefas/tarefas_lista_page.dart';
 
-class CartaoIniciativa extends StatefulWidget {
-  final dynamic nome;
-  final dynamic descricao;
-  final dynamic iniciativaId;
+class CartaoIniciativa extends StatelessWidget {
+  final String iniciativaId;
+  final String nome;
+  final String descricao;
   final bool finalizado;
   final List<String> gestores;
+  final List<String>? responsaveis;
 
   const CartaoIniciativa({
     super.key,
-    this.iniciativaId,
-    this.nome,
-    this.descricao,
-    this.finalizado = false,
+    required this.iniciativaId,
+    required this.nome,
+    required this.descricao,
+    required this.finalizado,
     required this.gestores,
+    this.responsaveis,
   });
 
   @override
-  State<CartaoIniciativa> createState() => _CartaoIniciativaState();
-}
-
-class _CartaoIniciativaState extends State<CartaoIniciativa> {
-  @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
+    final theme = Theme.of(context);
+
+    return Card(
+      elevation: 2,
+      margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+      color: theme.cardColor, // 🔹 respeita dark/light theme
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: InkWell(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(12),
         onTap: () {
-          // clique em qualquer parte do card abre a tela de detalhes
-          Navigator.push(
-            context,
+          Navigator.of(context).push(
             MaterialPageRoute(
-              builder: (context) => PaginaListaTarefas(
-                iniciativaNome: widget.nome,
-                iniciativaDescricao: widget.descricao,
-                gestores: widget.gestores,
-                finalizado: widget.finalizado,
-                iniciativaId: widget.iniciativaId,
-                responsaveis: [],
+              builder: (_) => PaginaListaTarefas(
+                iniciativaId: iniciativaId,
+                iniciativaNome: nome,
+                iniciativaDescricao: descricao,
+                gestores: gestores,
+                finalizado: finalizado,
+                responsaveis: responsaveis,
               ),
             ),
           );
         },
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            color: Color(0xFFF7F3F0),
-          ),
-          margin: EdgeInsets.all(10),
-          padding: EdgeInsets.all(15),
-          height: 140,
-          width: double.infinity,
-          child: Column(
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // título
-              Text(
-                widget.nome?.toString() ?? '',
-                style: TextStyle(
-                  fontFamily: 'Alegreya',
-                  fontSize: 25,
-                  color: Color(0xFF253334),
-                  fontWeight: FontWeight.w800,
+              // 🔹 Indicador de status
+              Container(
+                width: 10,
+                height: 10,
+                margin: const EdgeInsets.only(top: 6, right: 12),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: finalizado ? Colors.greenAccent : Colors.orangeAccent,
                 ),
               ),
-              Container(
-                margin: EdgeInsets.only(bottom: 5),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(5),
-                  color: Color(0xFFF7F3F0),
+
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // 🔹 Título
+                    Text(
+                      nome,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: theme.colorScheme.onSurface,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+
+                    const SizedBox(height: 6),
+
+                    // 🔹 Descrição
+                    Text(
+                      descricao,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurface.withOpacity(0.75),
+                      ),
+                    ),
+
+                    const SizedBox(height: 10),
+
+                    // 🔹 Rodapé
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.people,
+                          size: 16,
+                          color: theme.colorScheme.onSurface.withOpacity(0.7),
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          '${gestores.length} gestor(es)',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurface.withOpacity(0.7),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-                child: Text(
-                  widget.descricao?.toString() ?? '',
-                  maxLines: 2,
-                  style: TextStyle(
-                    fontFamily: 'Alegreya',
-                    color: Color(0xFF000000),
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
+              ),
+
+              Icon(
+                Icons.chevron_right,
+                size: 28,
+                color: theme.colorScheme.onSurface.withOpacity(0.6),
               ),
             ],
           ),
